@@ -1,0 +1,484 @@
+const SK = [
+  ["Adobe Photoshop", 95, "Poster, thumbnail, feed"],
+  ["Adobe Illustrator", 92, "Logo, merchandise"],
+  ["After Effects", 88, "Motion design"],
+  ["Premiere Pro", 80, "Video editing"],
+  ["Figma", 95, "UI/UX design"],
+  ["InDesign", 80, "Book layout"],
+  ["CapCut", 70, "Short-form video"],
+  ["Blender", 60, "3D mockup"],
+];
+const CATS = [
+  {
+    n: "Poster & Thumbnail",
+    d: "Portrait posters and landscape thumbnails that read clearly in a second.",
+    r: 3 / 4,
+    k: "poster",
+    s: [
+      ["120+", "Poster"],
+      ["80+", "Thumbnail"],
+    ],
+    w: 210,
+    tx: ["Festival", "Live Concert", "Exhibition", "Workshop", "Open Mic"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Social Media",
+    d: "Consistent feeds and stories made to be shared.",
+    r: 9 / 16,
+    k: "story",
+    s: [
+      ["300+", "Posts"],
+      ["1M+", "Reach"],
+    ],
+    w: 150,
+    tx: ["Promo", "Tips", "Quote", "Event", "Sale"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Motion Design",
+    d: "Short animations, logo intros, and promo videos. Press play to see them move.",
+    r: 16 / 10,
+    k: "motion",
+    s: [
+      ["60+", "Video"],
+      ["5M+", "Views"],
+    ],
+    w: 250,
+    tx: ["Logo Reveal", "Kinetic", "Explainer", "Promo", "Intro"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Book Cover & Layout",
+    d: "Book covers and layouts that are a pleasure to read.",
+    r: 2 / 3,
+    k: "book",
+    s: [
+      ["25+", "Books"],
+      ["800+", "Pages"],
+    ],
+    w: 190,
+    tx: ["Dusk", "Abroad", "City", "Rain", "Home"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Strip Invitation",
+    d: "Long strip invitations with neat, elegant details.",
+    r: 1 / 2.6,
+    k: "strip",
+    s: [["90+", "Invitations"]],
+    w: 110,
+    tx: ["A & B", "C & D", "E & F", "G & H", "I & J"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Logo Design",
+    d: "Simple, strong, memorable visual identities.",
+    r: 1,
+    k: "logo",
+    s: [
+      ["70+", "Logo"],
+      ["30+", "Brand"],
+    ],
+    w: 180,
+    tx: ["Aksa", "Nusa", "Loka", "Bima", "Tara"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "Merchandise",
+    d: "T-shirts, totebags, stickers, and mugs people wear with pride.",
+    r: 1,
+    k: "merch",
+    s: [["40+", "Products"]],
+    w: 180,
+    tx: ["T-Shirt", "Totebag", "Mug", "Sticker", "Hoodie"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+  {
+    n: "UI/UX Design",
+    d: "App and web interfaces from research to prototype.",
+    r: 16 / 10,
+    k: "ui",
+    s: [
+      ["15+", "Projects"],
+      ["4", "Prototypes"],
+    ],
+    w: 250,
+    tx: ["Home", "Catalog", "Profile", "Checkout", "Dashboard"],
+    img: [
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+      "images/placeholder.svg",
+    ],
+  },
+];
+const PAL = [
+  ["#ff4a00", "#ffb199"],
+  ["#1b3cff", "#8aa0ff"],
+  ["#0f9d73", "#7ee2bd"],
+  ["#a21caf", "#f0a6ff"],
+  ["#111", "#555"],
+];
+const LOGO = {
+  "Adobe Photoshop": '<img src="images/photoshop.png" alt="Adobe Photoshop">',
+  "Adobe Illustrator": '<img src="images/illustrator.png" alt="Adobe Illustrator">',
+  "After Effects": '<img src="images/aftereffect.png" alt="After Effects">',
+  "Premiere Pro": '<img src="images/premiere.png" alt="Premiere Pro">',
+  InDesign: '<img src="images/indesign.png" alt="InDesign">',
+  Figma: '<img src="images/figma.png" alt="Figma">',
+  Blender: '<img src="images/blender.png" alt="Blender">',
+  CapCut: '<img src="images/capcut.png" alt="CapCut">',
+};
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const root = document.documentElement;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- marquee ---------- */
+$("#mq").innerHTML =
+  "<span>Photoshop</span><span>Illustrator</span><span>After Effects</span><span>Premiere</span><span>Figma</span><span>InDesign</span><span>CapCut</span><span>Blender</span>".repeat(
+    4,
+  );
+
+/* ---------- skills ---------- */
+$("#skills").innerHTML = SK.map(
+  (s, i) =>
+    `<div class="sk rv" style="--d:${i}"><div class="sk-top"><div class="lg">${LOGO[s[0]]}</div><span class="sk-n">0${i + 1}</span></div><b>${s[0]}<span class="pct" data-n="${s[1]}">0%</span></b><small>${s[2]}</small><div class="bar"><i data-w="${s[1]}"></i></div></div>`,
+).join("");
+
+function countUp(el, delay) {
+  const n = +el.dataset.n;
+  if (reduceMotion) return (el.textContent = n + "%");
+  setTimeout(() => {
+    const t0 = performance.now(),
+      dur = 1400;
+    const step = (t) => {
+      const p = Math.max(0, Math.min((t - t0) / dur, 1));
+      el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))) + "%";
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, delay);
+}
+
+new IntersectionObserver(
+  (e, o) =>
+    e.forEach((x) => {
+      if (x.isIntersecting) {
+        x.target
+          .querySelectorAll("i[data-w]")
+          .forEach((i) => (i.style.width = i.dataset.w + "%"));
+        x.target.querySelectorAll(".pct").forEach((p, i) => countUp(p, i * 80));
+        o.unobserve(x.target);
+      }
+    }),
+  { threshold: 0.2 },
+).observe($("#skills"));
+
+// glow that follows the pointer on skill cards
+$("#skills").addEventListener("pointermove", (e) => {
+  const c = e.target.closest(".sk");
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", e.clientX - r.left + "px");
+  c.style.setProperty("--my", e.clientY - r.top + "px");
+});
+
+// $("#files").innerHTML = CATS.map(
+//   (c) => `<div>${c.n.replace(/[ &]+/g, "_")}.psd</div>`,
+// ).join("");
+
+/* ---------- works ---------- */
+function art(c, i, h) {
+  const C = CATS[c];
+  const image = C.img && C.img[i] ? C.img[i] : "images/placeholder.svg";
+
+  return `<div class="art work-image"><img src="${image}" alt="${C.n} — ${C.tx[i]}" loading="lazy"></div>`;
+}
+let cur = 0,
+  mi = 0,
+  tm = null,
+  pr = null;
+function render() {
+  const C = CATS[cur];
+  $("#pn").textContent = "0" + (cur + 1);
+  $("#pt").textContent = C.n;
+  $("#pd").textContent = C.d;
+  $("#ps").innerHTML = C.s
+    .map((s) => `<div><b>${s[0]}</b>${s[1]}</div>`)
+    .join("");
+  $("#fan").innerHTML = C.tx
+    .map((_, i) => {
+      const w = C.w,
+        h = w / C.r,
+        a = (i - 2) * 6,
+        y = Math.abs(i - 2) * 10;
+      return `<div class="card" data-i="${i}" style="--i:${i};width:${w}px;height:${h}px;transform:rotate(${a}deg) translateY(${y}px)">${art(cur, i, h)}</div>`;
+    })
+    .join("");
+  $$(".tabs button").forEach((b, i) => b.classList.toggle("on", i == cur));
+  const info = $(".info");
+  info.classList.remove("swap");
+  void info.offsetWidth; // restart animation
+  info.classList.add("swap");
+}
+$("#tabs").innerHTML = CATS.map(
+  (c, i) => `<button><span>0${i + 1}</span>${c.n}</button>`,
+).join("");
+$$(".tabs button").forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      cur = i;
+      render();
+      const t = $("#tabs");
+      if (t.scrollWidth > t.clientWidth)
+        t.scrollTo({
+          left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2,
+          behavior: "smooth",
+        });
+    }),
+);
+$("#fan").onclick = (e) => {
+  const c = e.target.closest(".card");
+  if (c) open(+c.dataset.i, false);
+};
+$("#pp").onclick = () => open(0, true);
+
+/* ---------- modal / slideshow ---------- */
+function show() {
+  const C = CATS[cur],
+    h = Math.min(innerHeight * 0.68, 640),
+    w = Math.min(h * C.r, innerWidth - 40);
+  $("#big").style.cssText = `width:${w}px;height:${w / C.r}px`;
+  $("#big").innerHTML = art(cur, mi, w / C.r);
+  $("#cap").textContent = `${C.n} · ${mi + 1}/5`;
+  $("#big").firstChild.classList.toggle("playing", !!tm);
+}
+function open(i, play) {
+  mi = i;
+  $("#md").classList.add("on");
+  document.body.classList.add("lock");
+  show();
+  play ? go() : stop();
+}
+function go() {
+  stop();
+  $("#pl").textContent = "❚❚ Pause";
+  let p = 0;
+  $("#big").firstChild.classList.add("playing");
+  tm = 1;
+  pr = setInterval(() => {
+    p += 2;
+    $("#pg").style.width = p + "%";
+    if (p >= 100) {
+      p = 0;
+      mi = (mi + 1) % 5;
+      show();
+    }
+  }, 60);
+}
+function stop() {
+  clearInterval(pr);
+  tm = null;
+  $("#pl").textContent = "▶ Play";
+  $("#pg").style.width = "0";
+}
+$("#pl").onclick = () => {
+  tm ? (stop(), show()) : go();
+};
+$("#nx").onclick = () => {
+  mi = (mi + 1) % 5;
+  show();
+};
+$("#pv").onclick = () => {
+  mi = (mi + 4) % 5;
+  show();
+};
+$("#cl").onclick = () => {
+  stop();
+  $("#md").classList.remove("on");
+  if (!$("#mnav").classList.contains("on"))
+    document.body.classList.remove("lock");
+};
+$("#md").onclick = (e) => {
+  if (e.target.id == "md") $("#cl").click();
+};
+addEventListener("keydown", (e) => {
+  if (e.key == "Escape") {
+    $("#cl").click();
+    if ($("#mnav").classList.contains("on")) $("#burger").click();
+  }
+  if (!$("#md").classList.contains("on")) return;
+  if (e.key == "ArrowRight") $("#nx").click();
+  if (e.key == "ArrowLeft") $("#pv").click();
+  if (e.key == " ") {
+    e.preventDefault();
+    $("#pl").click();
+  }
+});
+
+/* ---------- clock ---------- */
+function tick() {
+  $("#clk").textContent =
+    new Date().toLocaleString("en-US", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+    }) + " (GMT+7)";
+}
+tick();
+setInterval(tick, 30000);
+render();
+
+/* ---------- theme toggle ---------- */
+$("#theme").onclick = () => {
+  const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", t);
+  try {
+    localStorage.setItem("theme", t);
+  } catch (e) {}
+};
+
+/* ---------- mobile menu ---------- */
+$("#burger").onclick = () => {
+  const on = $("#mnav").classList.toggle("on");
+  $("#burger").classList.toggle("on", on);
+  $("#burger").setAttribute("aria-expanded", on);
+  document.body.classList.toggle("lock", on);
+};
+$$("#mnav a").forEach((a) => a.addEventListener("click", () => $("#burger").click()));
+
+/* ---------- scroll: progress bar, nav state, back-to-top ---------- */
+function onScroll() {
+  const d = document.documentElement,
+    y = d.scrollTop || document.body.scrollTop,
+    max = d.scrollHeight - d.clientHeight || 1;
+  $("#progress").style.transform = `scaleX(${y / max})`;
+  $("#nav").classList.toggle("scrolled", y > 20);
+  $("#totop").classList.toggle("on", y > innerHeight);
+}
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+/* ---------- scrollspy (active nav link) ---------- */
+const navLinks = [...$$("#links a")];
+const spy = new IntersectionObserver(
+  (es) =>
+    es.forEach((e) => {
+      if (e.isIntersecting)
+        navLinks.forEach((a) =>
+          a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id),
+        );
+    }),
+  { rootMargin: "-45% 0px -50% 0px" },
+);
+["top", "skill", "karya", "pengalaman", "pendidikan", "kontak"].forEach((id) =>
+  spy.observe(document.getElementById(id)),
+);
+
+/* ---------- reveal on scroll ---------- */
+const rv = new IntersectionObserver(
+  (es, o) =>
+    es.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        o.unobserve(e.target);
+      }
+    }),
+  { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+);
+$$(".rv").forEach((el) => rv.observe(el));
+
+/* ---------- custom cursor ---------- */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion) {
+  const cz = $("#cursor");
+  let x = -100,
+    y = -100,
+    cx = x,
+    cy = y;
+  addEventListener("pointermove", (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    cz.style.opacity = 1;
+    const onCard = !!e.target.closest(".card");
+    cz.classList.toggle("view", onCard);
+    cz.classList.toggle("hov", !onCard && !!e.target.closest("a, button"));
+  });
+  document.addEventListener("mouseleave", () => (cz.style.opacity = 0));
+  (function loop() {
+    cx += (x - cx) * 0.2;
+    cy += (y - cy) * 0.2;
+    cz.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ---------- copy email ---------- */
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("on"), 2200);
+}
+$("#copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText("christianpieterb@gmail.com");
+    toast("Email copied ✓");
+  } catch (e) {
+    toast("christianpieterb@gmail.com");
+  }
+};
+
+/* ---------- intro animation ---------- */
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => document.body.classList.add("loaded")),
+);

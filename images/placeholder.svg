@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#eae9e5"/>
+  <rect x="40" y="40" width="720" height="920" rx="24" fill="#fdfcf8" stroke="#85837d" stroke-width="4"/>
+  <circle cx="400" cy="500" r="120" fill="#ff4a00"/>
+  <text x="400" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#0a0a0a">YOUR IMAGE</text>
+  <text x="400" y="825" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" fill="#85837d">Replace placeholder.svg</text>
+</svg>
