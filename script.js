@@ -10,7 +10,7 @@ const SK = [
 ];
 const CATS = [
   {
-    n: "Posters",
+    n: "Poster",
     d: "Portrait posters and landscape thumbnails that read clearly in a second.",
     r: 3 / 4.2,
     k: "poster",
