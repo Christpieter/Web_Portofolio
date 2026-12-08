@@ -70,6 +70,7 @@ body {
     letter-spacing: -.02em;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overflow-x: clip;
     transition: background-color .4s, color .4s
 }
 
@@ -539,7 +540,7 @@ nav .links a.on {
 h1,
 h2 {
     font-weight: 800;
-    line-height: .92;
+    line-height: .98;
     letter-spacing: -.05em;
     margin: 0
 }
@@ -865,6 +866,53 @@ section {
 section.grey {
     margin: 0 12px;
     border-radius: 36px
+}
+
+/* ---------- layering: Education -> Contact only ---------- */
+.layer {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    --p: 0;
+    transform: scale(calc(1 - var(--p) * .07));
+    transform-origin: 50% 50%
+}
+
+section.layer {
+    background: var(--bg)
+}
+
+/* covered section turns into a rounded card while it shrinks */
+.layer.lifted {
+    border-radius: 40px
+}
+
+/* darkening veil on the section being covered */
+.layer>.veil {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    background: #000;
+    opacity: calc(var(--p) * .45);
+    pointer-events: none
+}
+
+.layer.covered {
+    visibility: hidden
+}
+
+.layer-mark {
+    display: block;
+    height: 0
+}
+
+/* the footer slides over Education as a full-width sheet */
+footer.layer {
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: 40px 40px 0 0;
+    box-shadow: 0 -30px 60px -30px #00000059
 }
 
 .head {
@@ -1589,7 +1637,20 @@ footer .pill {
     display: block;
     margin-top: 12px;
     font: 500 13px "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0
+}
+
+#clk::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--ac);
+    animation: pulse 2s infinite
 }
 
 .word {
@@ -1715,6 +1776,15 @@ footer .pill {
         border-radius: 26px
     }
 
+    footer.layer {
+        margin: 0;
+        border-radius: 26px 26px 0 0
+    }
+
+    .layer.lifted {
+        border-radius: 26px
+    }
+
     .ft-top {
         grid-template-columns: 1fr
     }
@@ -1752,5 +1822,9 @@ footer .pill {
     .js .rv {
         opacity: 1;
         translate: none
+    }
+
+    .layer {
+        transform: none
     }
 }

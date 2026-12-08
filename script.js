@@ -1,6 +1,6 @@
 const SK = [
-  ["Adobe Photoshop", 95, "Poster, thumbnail, feed"],
-  ["Adobe Illustrator", 92, "Logo, merchandise"],
+  ["Adobe Illustrator", 98, "Logo, merchandise"],
+  ["Adobe Photoshop", 90, "Poster, thumbnail, feed"],
   ["After Effects", 88, "Motion design"],
   ["Premiere Pro", 80, "Video editing"],
   ["Figma", 95, "UI/UX design"],
@@ -10,7 +10,7 @@ const SK = [
 ];
 const CATS = [
   {
-    n: "Poster & Thumbnail",
+    n: "Posters",
     d: "Portrait posters and landscape thumbnails that read clearly in a second.",
     r: 3 / 4.2,
     k: "poster",
@@ -362,20 +362,31 @@ addEventListener("keydown", (e) => {
   }
 });
 
-/* ---------- clock ---------- */
+/* ---------- clock (real-time Asia/Jakarta) ---------- */
+const clkDateFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jakarta",
+  weekday: "long",
+  day: "numeric",
+  month: "short",
+});
+const clkTimeFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+let clkTimer = null;
 function tick() {
+  clearTimeout(clkTimer);
+  const now = new Date();
   $("#clk").textContent =
-    new Date().toLocaleString("en-US", {
-      timeZone: "Asia/Jakarta",
-      hour: "2-digit",
-      minute: "2-digit",
-      weekday: "long",
-      day: "numeric",
-      month: "short",
-    }) + " (GMT+7)";
+    `${clkDateFmt.format(now)}, ${clkTimeFmt.format(now)} (GMT+7)`;
+  clkTimer = setTimeout(tick, 1000 - (now.getTime() % 1000));
 }
 tick();
-setInterval(tick, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tick();
+});
 render();
 
 /* ---------- theme toggle ---------- */
@@ -408,21 +419,103 @@ function onScroll() {
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
+/* ---------- layering effect: Education -> Contact ---------- */
+const layers = [...$$(".layer")]; // #pendidikan and #kontak
+let stickTop = [];
+
+layers.forEach((l) => {
+  // invisible marker keeps the section's natural (non-sticky) position
+  const mark = document.createElement("i");
+  mark.className = "layer-mark";
+  mark.setAttribute("aria-hidden", "true");
+  l.before(mark);
+  // darkening veil shown while the next section slides over
+  const veil = document.createElement("div");
+  veil.className = "veil";
+  l.appendChild(veil);
+});
+
+// on-screen top of a section, ignoring the scale transform
+function topOf(el) {
+  const i = layers.indexOf(el);
+  if (i < 0) return el.getBoundingClientRect().top;
+  return Math.max(el.previousElementSibling.getBoundingClientRect().top, stickTop[i] ?? 0);
+}
+
+// a layer sticks only once its bottom reaches the bottom of the screen
+function layoutLayers() {
+  const vh = innerHeight;
+  stickTop = layers.map((l) => {
+    const t = Math.min(0, vh - l.offsetHeight);
+    l.style.top = t + "px";
+    return t;
+  });
+  updateLayers();
+}
+
+function updateLayers() {
+  const vh = innerHeight;
+  layers.forEach((l, i) => {
+    const next = layers[i + 1];
+    if (!next) return;
+    const span = Math.min(l.offsetHeight, vh),
+      nt = topOf(next),
+      p = Math.min(Math.max(1 - nt / span, 0), 1);
+    l.style.setProperty("--p", p.toFixed(4));
+    l.style.transformOrigin = `50% ${Math.round(-stickTop[i] + span / 2)}px`;
+    l.classList.toggle("lifted", p > 0.001);
+    l.classList.toggle("covered", nt <= 0);
+  });
+  updateSpy();
+}
+
 /* ---------- scrollspy (active nav link) ---------- */
 const navLinks = [...$$("#links a")];
-const spy = new IntersectionObserver(
-  (es) =>
-    es.forEach((e) => {
-      if (e.isIntersecting)
-        navLinks.forEach((a) =>
-          a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id),
-        );
-    }),
-  { rootMargin: "-45% 0px -50% 0px" },
+const spyEls = ["top", "skill", "karya", "pengalaman", "pendidikan", "kontak"].map((id) =>
+  document.getElementById(id),
 );
-["top", "skill", "karya", "pengalaman", "pendidikan", "kontak"].forEach((id) =>
-  spy.observe(document.getElementById(id)),
+function updateSpy() {
+  let active = "top";
+  spyEls.forEach((el) => {
+    if (topOf(el) <= innerHeight * 0.5) active = el.id;
+  });
+  navLinks.forEach((a) =>
+    a.classList.toggle("on", a.getAttribute("href") === "#" + active),
+  );
+}
+
+let layerTick = false;
+addEventListener(
+  "scroll",
+  () => {
+    if (layerTick) return;
+    layerTick = true;
+    requestAnimationFrame(() => {
+      updateLayers();
+      layerTick = false;
+    });
+  },
+  { passive: true },
 );
+addEventListener("resize", layoutLayers);
+new ResizeObserver(layoutLayers).observe(document.body);
+addEventListener("load", layoutLayers);
+layoutLayers();
+
+// links to a layered section: scroll to its natural position (sticky confuses native jumps)
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (href.length < 2) return;
+  const t = document.querySelector(href);
+  if (!t || !t.classList.contains("layer")) return;
+  e.preventDefault();
+  scrollTo({
+    top: t.previousElementSibling.getBoundingClientRect().top + scrollY,
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+});
 
 /* ---------- reveal on scroll ---------- */
 const rv = new IntersectionObserver(
