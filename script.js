@@ -67,6 +67,25 @@ const CATS = [
     ],
   },
   {
+    n: "UI/UX Design",
+    d: "App and web interfaces from research to prototype.",
+    r: 16 / 10,
+    k: "ui",
+    s: [
+      ["15+", "Projects"],
+      ["4", "Prototypes"],
+    ],
+    w: 250,
+    tx: ["Home", "Catalog", "Profile", "Checkout", "Dashboard"],
+    img: [
+      "images/uiux/framerent1.png",
+      "images/uiux/framerent2.png",
+      "images/uiux/brochure3d.png",
+      "images/uiux/konseling1.png",
+      "images/uiux/konseling2.png",
+    ],
+  },
+  {
     n: "Book Cover & Layout",
     d: "Book covers and layouts that are a pleasure to read.",
     r: 3.2 / 2.2,
@@ -128,25 +147,6 @@ const CATS = [
     s: [["10+", "Products"]],
     w: 180,
     tx: ["T-Shirt", "Totebag", "Mug", "Sticker", "Hoodie"],
-    img: [
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-    ],
-  },
-  {
-    n: "UI/UX Design",
-    d: "App and web interfaces from research to prototype.",
-    r: 16 / 10,
-    k: "ui",
-    s: [
-      ["15+", "Projects"],
-      ["4", "Prototypes"],
-    ],
-    w: 250,
-    tx: ["Home", "Catalog", "Profile", "Checkout", "Dashboard"],
     img: [
       "images/placeholder.svg",
       "images/placeholder.svg",
@@ -571,7 +571,56 @@ $("#copy").onclick = async () => {
   }
 };
 
-/* ---------- intro animation ---------- */
-requestAnimationFrame(() =>
-  requestAnimationFrame(() => document.body.classList.add("loaded")),
-);
+/* ---------- opening intro: big logo -> navbar logo ---------- */
+(async function intro() {
+  const body = document.body,
+    ov = $("#intro"),
+    il = $("#il"),
+    logo = $("nav .logo");
+  const finish = () => {
+    root.classList.remove("intro-on");
+    body.classList.remove("lock");
+    body.classList.add("loaded");
+    ov.remove();
+  };
+  if (reduceMotion || !ov || !il || !logo) return finish();
+
+  body.classList.add("lock");
+  scrollTo(0, 0);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // wait for the web font so the measured size is the final one
+  await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(1500)]);
+
+  // size the big logo to ~84% of the screen width (never taller than half the screen)
+  const place = () => {
+    const vw = innerWidth,
+      vh = innerHeight;
+    il.style.fontSize = "100px";
+    const w0 = il.getBoundingClientRect().width;
+    il.style.fontSize =
+      Math.min((100 * vw * 0.84) / w0, vh * 0.42, 260) + "px";
+    const r = il.getBoundingClientRect();
+    il.style.transform = `translate(${(vw - r.width) / 2}px, ${(vh - r.height) / 2}px)`;
+    return r;
+  };
+  let big = place();
+  const onResize = () => (big = place());
+  addEventListener("resize", onResize);
+  requestAnimationFrame(() => il.classList.add("ready"));
+
+  await sleep(550);
+  il.classList.add("circle"); // square -> circle
+  await sleep(1450); // morph (0.9s) + a short pause on the circle
+
+  removeEventListener("resize", onResize);
+  const nr = logo.getBoundingClientRect(),
+    s = nr.width / big.width,
+    x = nr.left,
+    y = nr.top + nr.height / 2 - (big.height * s) / 2;
+  il.classList.add("go");
+  il.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  ov.classList.add("fade");
+  setTimeout(() => body.classList.add("loaded"), 750); // hero text starts
+  await sleep(1150);
+  finish();
+})();

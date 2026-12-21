@@ -13,6 +13,9 @@
             try { t = localStorage.getItem("theme"); } catch (e) { }
             if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark";
             r.setAttribute("data-theme", t);
+            // opening logo intro (removed by script.js; failsafe after 6s)
+            r.classList.add("intro-on");
+            setTimeout(function () { r.classList.remove("intro-on"); }, 6000);
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +26,10 @@
 </head>
 
 <body>
+    <div id="intro" aria-hidden="true">
+        <div class="ibg"></div>
+        <div class="il" id="il"><span class="sq"></span><span class="t" data-t="christ.pieter">christ.pieter</span><sup>©</sup></div>
+    </div>
     <div class="progress" id="progress"></div>
     <div class="cursor" id="cursor"><span>View</span></div>
 
@@ -136,7 +143,7 @@
                     Agung Tbk · Jakarta</span></div>
             <div class="row"><span>Nov 2025 – Jan 2026</span><b>Graphic Designer</b><span>PT Poin Terang Indonesia ·
                     Jakarta</span></div>
-            <div class="row"><span>Jan 2022 – Jun 2021</span><b>Production Intern</b><span>PT PrimaGraphia Printing ·
+            <div class="row"><span>Jan 2022 – Jun 2021</span><b>Printing Production Intern</b><span>PT PrimaGraphia Printing ·
                     Jakarta</span></div>
         </div>
         <div class="files" id="files"></div>
@@ -157,7 +164,7 @@
         <div class="ft-top">
             <div class="rv">
                 <span class="pill">Contact</span>
-                <h2>Design people<br>want to <em>look at</em></h2>
+                <h2>Like what you see?<br>Let’s work <em>together</em></h2>
             </div>
             <div class="mail rv" style="--d:2">Prefer email instead?<br>
                 <div class="mail-row">
