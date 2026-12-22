@@ -389,6 +389,22 @@ document.addEventListener("visibilitychange", () => {
 });
 render();
 
+/* ---------- experience accordion (one open at a time) ---------- */
+$$(".acc-item").forEach((item) => {
+  const btn = item.querySelector(".acc-h");
+  btn.addEventListener("click", () => {
+    const wasOpen = item.classList.contains("open");
+    $$(".acc-item.open").forEach((o) => {
+      o.classList.remove("open");
+      o.querySelector(".acc-h").setAttribute("aria-expanded", "false");
+    });
+    if (!wasOpen) {
+      item.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
 /* ---------- theme toggle ---------- */
 $("#theme").onclick = () => {
   const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -471,7 +487,7 @@ function updateLayers() {
 
 /* ---------- scrollspy (active nav link) ---------- */
 const navLinks = [...$$("#links a")];
-const spyEls = ["top", "skill", "karya", "pengalaman", "pendidikan", "kontak"].map((id) =>
+const spyEls = ["top", "skill", "pengalaman", "karya", "pendidikan", "kontak"].map((id) =>
   document.getElementById(id),
 );
 function updateSpy() {
