@@ -1947,6 +1947,44 @@ footer.layer {
     height: 19px !important
 }
 
+/* 2-page logo preview switcher */
+.md-pages {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #ffffff14;
+    border: 1px solid #ffffff26;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px)
+}
+
+.md-pages[hidden] {
+    display: none
+}
+
+.md-pages button {
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 14px;
+    background: transparent;
+    color: #ffffffa6;
+    font: 500 11.5px "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: background .25s var(--ease), color .25s
+}
+
+.md-pages button:hover {
+    color: #fff
+}
+
+.md-pages button.on {
+    background: var(--ac);
+    color: #fff
+}
+
 .prog {
     width: min(420px, 80vw);
     height: 3px;

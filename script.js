@@ -15,7 +15,7 @@ const CATS = [
     r: 3 / 4.2,
     k: "poster",
     s: [
-      ["120+", "Poster"],
+      ["100+", "Poster"],
       ["80+", "Thumbnail"],
     ],
     w: 200,
@@ -54,7 +54,7 @@ const CATS = [
     k: "motion",
     s: [
       ["10+", "Video"],
-      ["5M+", "Views"],
+      ["1M+", "Views"],
     ],
     w: 250,
     tx: ["Logo Reveal", "Kinetic", "Explainer", "Promo", "Intro"],
@@ -72,7 +72,7 @@ const CATS = [
     r: 16 / 10,
     k: "ui",
     s: [
-      ["15+", "Projects"],
+      ["10+", "Projects"],
       ["4", "Prototypes"],
     ],
     w: 250,
@@ -109,7 +109,7 @@ const CATS = [
     d: "Long strip invitations with neat, elegant details.",
     r: 1.1 / 4,
     k: "strip",
-    s: [["90+", "Invitations"]],
+    s: [["10+", "Invitations"]],
     w: 160,
     tx: ["A & B", "C & D", "E & F", "G & H", "I & J"],
     img: [
@@ -123,18 +123,18 @@ const CATS = [
   {
     n: "Logo Design",
     d: "Simple, strong, memorable visual identities.",
-    r: 1,
+    r: 5 / 3,
     k: "logo",
     s: [
-      ["70+", "Logo"],
-      ["30+", "Brand"],
+      ["3", "Logo"],
+      ["3", "Brand"],
     ],
-    w: 180,
-    tx: ["Aksa", "Nusa", "Loka"],
+    w: 350,
+    tx: ["Celestiary", "Toko Terang", "Memopora"],
     img: [
-      "images/logo/logo1.png",
-      "images/logo/logo2.png",
-      "images/logo/logo3.png",
+      "images/logo/logo1mockup.jpeg",
+      "images/logo/logo2mockup.jpeg",
+      "images/logo/logo3mockup.jpeg",
     ],
   },
   // {
@@ -318,22 +318,97 @@ function swChipsHtml(keys) {
     .join("");
 }
 
+// 3-page sets for each logo: [01 Logo, 02 Concept/Brief, 03 Mockup]
+const LOGO_SETS = [
+  [
+    "images/logo/logo1.png",
+    "images/logo/logo1brief.png",
+    "images/logo/logo1mockup.jpeg",
+  ],
+  [
+    "images/logo/logo2.png",
+    "images/logo/logo2brief.png",
+    "images/logo/logo2mockup.jpeg",
+  ],
+  [
+    "images/logo/logo3.png",
+    "images/logo/logo3brief.png",
+    "images/logo/logo3mockup.jpeg",
+  ],
+];
+const LOGO_PAGES = Object.fromEntries(
+  LOGO_SETS.flatMap((pages) => pages.map((p) => [p, pages])),
+);
+
 /* ---------- modal / slideshow ---------- */
 let modalItems = null; // null = current CATS[cur] cards; array = gallery items
+let modalPage = 0; // 0 = Logo, 1 = Concept, 2 = Mockup
 function activeModalCount() {
   return modalItems ? modalItems.length : CATS[cur].tx.length;
 }
+function activeLogoPages() {
+  const src = modalItems ? modalItems[mi].img : CATS[cur].img[mi];
+  return LOGO_PAGES[src] || null;
+}
+function sizeModalBox(ratio) {
+  const maxH = Math.min(innerHeight * 0.68, 640),
+    maxW = innerWidth - 40;
+  let w = maxH * ratio,
+    h = maxH;
+  if (w > maxW) {
+    w = maxW;
+    h = w / ratio;
+  }
+  $("#big").style.cssText = `width:${w}px;height:${h}px`;
+}
+function fitModalImg(imgEl) {
+  if (imgEl.naturalWidth && imgEl.naturalHeight) {
+    sizeModalBox(imgEl.naturalWidth / imgEl.naturalHeight);
+  }
+}
+function bindExtraPageImg(imgEl, rawSrc) {
+  const base = rawSrc.replace(/\.(png|jpe?g|webp|gif)$/i, "");
+  const alts = [
+    `${base}.png`,
+    `${base}.jpeg`,
+    `${base}.jpg`,
+    `${base}.webp`,
+    "images/placeholder.svg",
+  ].filter((u) => u !== rawSrc);
+  let ai = 0;
+  imgEl.onload = () => fitModalImg(imgEl);
+  imgEl.onerror = () => {
+    if (ai < alts.length) imgEl.src = alts[ai++];
+  };
+  if (imgEl.complete && imgEl.naturalWidth) fitModalImg(imgEl);
+}
 function show() {
   const swEl = $("#md-sw");
+  const pagesEl = $("#md-pages");
+  const pages = activeLogoPages();
+  const totalPages = pages ? pages.length : 1;
+  if (modalPage >= totalPages) modalPage = 0;
+  if (pagesEl) {
+    pagesEl.hidden = !pages;
+    pagesEl.querySelectorAll("button").forEach((b) => {
+      const p = +b.dataset.page;
+      b.hidden = p >= totalPages;
+      b.classList.toggle("on", p === modalPage);
+    });
+  }
+  const pageSrc = pages ? pages[modalPage] : null;
+  const pageFallbackRatio =
+    modalPage === 0 ? 1 : modalPage === 1 ? 1200 / 892 : 16 / 9;
+
   if (modalItems) {
     const it = modalItems[mi],
-      h = Math.min(innerHeight * 0.68, 640),
-      w = Math.min(h * it.r, innerWidth - 40);
-    $("#big").style.cssText = `width:${w}px;height:${w / it.r}px`;
+      src = pageSrc || it.img;
+    sizeModalBox(pages ? pageFallbackRatio : it.r);
     $("#big").innerHTML =
-      `<div class="art work-image"><img src="${it.img}" alt="${it.title}" loading="lazy"></div>`;
+      `<div class="art work-image"><img src="${src}" alt="${it.title}"></div>`;
+    if (pages) bindExtraPageImg($("#big").querySelector("img"), src);
     $("#cap").textContent =
-      `${it.coName} · ${it.catName} · ${mi + 1}/${modalItems.length}`;
+      `${it.coName} · ${it.catName}${pages ? ` · Page ${modalPage + 1}/${totalPages}` : ""} · ${mi + 1}/${modalItems.length}`;
     $("#big").firstChild.classList.toggle("playing", !!tm);
     if (swEl) {
       const chips = swChipsHtml(it.sw);
@@ -346,11 +421,13 @@ function show() {
   }
   const C = CATS[cur],
     n = C.tx.length,
-    h = Math.min(innerHeight * 0.68, 640),
-    w = Math.min(h * C.r, innerWidth - 40);
-  $("#big").style.cssText = `width:${w}px;height:${w / C.r}px`;
-  $("#big").innerHTML = art(cur, mi, w / C.r);
-  $("#cap").textContent = `${C.n} · ${mi + 1}/${n}`;
+    src = pageSrc || C.img[mi];
+  sizeModalBox(pages ? pageFallbackRatio : C.r);
+  $("#big").innerHTML =
+    `<div class="art work-image"><img src="${src}" alt="${C.n} — ${C.tx[mi]}"></div>`;
+  if (pages) bindExtraPageImg($("#big").querySelector("img"), src);
+  $("#cap").textContent =
+    `${C.n}${pages ? ` · Page ${modalPage + 1}/${totalPages}` : ""} · ${mi + 1}/${n}`;
   $("#big").firstChild.classList.toggle("playing", !!tm);
   if (swEl) {
     const chips = swChipsHtml(C.sw || CAT_SW[C.k]);
@@ -363,6 +440,7 @@ function show() {
 function open(i, play, customList = null) {
   modalItems = customList;
   mi = i;
+  modalPage = 0;
   $("#md").classList.add("on");
   document.body.classList.add("lock");
   show();
@@ -379,7 +457,13 @@ function go() {
     $("#pg").style.width = p + "%";
     if (p >= 100) {
       p = 0;
-      mi = (mi + 1) % activeModalCount();
+      const pages = activeLogoPages();
+      if (pages && modalPage < pages.length - 1) {
+        modalPage++;
+      } else {
+        modalPage = 0;
+        mi = (mi + 1) % activeModalCount();
+      }
       show();
     }
   }, 60);
@@ -390,17 +474,35 @@ function stop() {
   $("#pl").textContent = "▶ Play";
   $("#pg").style.width = "0";
 }
+$("#md-pages").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-page]");
+  if (!b) return;
+  modalPage = +b.dataset.page;
+  show();
+});
 $("#pl").onclick = () => {
   tm ? (stop(), show()) : go();
 };
 $("#nx").onclick = () => {
   const n = activeModalCount();
-  mi = (mi + 1) % n;
+  const pages = activeLogoPages();
+  if (pages && modalPage < pages.length - 1) {
+    modalPage++;
+  } else {
+    modalPage = 0;
+    mi = (mi + 1) % n;
+  }
   show();
 };
 $("#pv").onclick = () => {
   const n = activeModalCount();
-  mi = (mi + n - 1) % n;
+  if (modalPage > 0) {
+    modalPage--;
+  } else {
+    mi = (mi + n - 1) % n;
+    const pages = activeLogoPages();
+    modalPage = pages ? pages.length - 1 : 0;
+  }
   show();
 };
 $("#cl").onclick = () => {
@@ -445,56 +547,56 @@ const GALLERY = [
     "motion",
     16 / 9,
     "images/motion/motion5.gif",
-    "Animated event opener & screen bumper produced for FindStory",
+    "Mikayla Tjia Sweet 17th — Enchanted Blue Garden Stage Backdrop",
   ],
   [
     "personal",
     "poster",
     3 / 4,
     "images/poster/poster1.jpg",
-    "Key visual poster crafted to read clearly from across the venue",
+    "Indonesian Champion A.S. Ginting — Sports Collage Tribute Poster",
   ],
   [
     "findstory",
     "motion",
     16 / 9,
     "images/motion/motion8.gif",
-    "Animated event opener & screen bumper produced for FindStory",
+    "Jillian Sweet 17th — Blush Floral & Silk Bow Stage Visual",
   ],
   [
     "personal",
     "ui",
     16 / 10,
     "images/uiux/framerent1.png",
-    "FrameRent camera gear rental platform — landing & search flow",
+    "FrameRent — Camera & Film Gear Rental Landing Page UI",
   ],
   [
     "summarecon",
     "motion",
     16 / 9,
     "images/motion/motion2.gif",
-    "Summarecon Learning internal portal tutorial & onboarding motion",
+    "Summarecon Learning — Employee NIK Login Guide Animation",
   ],
   [
     "pointerang",
     "story",
     9 / 16,
     "images/socialmedia/sosmed1.jpg",
-    "Modular social feed grid keeping brand promos recognizable",
+    "PT Poin Terang Indonesia — Happy New Year 2026 Fireworks Story",
   ],
   [
     "pointerang",
     "book",
     3.2 / 2.2,
     "images/book/book1.jpg",
-    "Editorial cover & print-ready spread prepared for offset production",
+    "PT Hartadinata Abadi Tbk — Annual Report 2025 Cover",
   ],
   [
     "summarecon",
     "poster",
     4 / 5,
     "images/poster/poster3.gif",
-    "Summarecon Learning mobile portal launch motion poster",
+    "Summarecon Learning — Mobile LMS Launch Motion Poster",
     ["ae", "ai", "ps"],
   ],
   [
@@ -502,7 +604,7 @@ const GALLERY = [
     "story",
     9 / 16,
     "images/motion/motion7.gif",
-    "Coming soon teaser story for FindStory event series",
+    "Global Prestasi School Prom '26 — Masquerade Teaser Story",
     ["ae", "ps"],
   ],
   [
@@ -510,63 +612,63 @@ const GALLERY = [
     "ui",
     16 / 10,
     "images/uiux/konseling1.png",
-    "Online counseling interface designed for calm, guided booking",
+    "Konseling Kampus — Campus Mental Health Platform Hero UI",
   ],
   [
     "personal",
     "poster",
     3 / 4,
     "images/poster/poster2.png",
-    "Animated campaign key visual adapted across digital signages",
+    "Diversity — Geometric Typography & Inclusion Illustration Poster",
   ],
   [
     "findstory",
     "motion",
     16 / 9,
     "images/motion/motion9.gif",
-    "Backgound loop for FindStory event stage & screen",
+    "Constella Night Sanur '26 — Starry Nebula Gathering Backdrop",
   ],
   [
     "personal",
     "story",
     9 / 16,
     "images/socialmedia/sosmed3.png",
-    "Product highlight carousel balancing bold type and clean spacing",
+    "Snack by Muter — Seblak & Packaged Snack Promo Poster",
   ],
   [
     "findstory",
     "motion",
     16 / 9,
     "images/motion/motion6.gif",
-    "Animated event opener & screen bumper produced for FindStory",
+    "Stargazer Brighton JHS — Starry Red-Carpet Stage Motion",
   ],
   [
     "personal",
     "strip",
     3 / 4,
     "images/invitation/wedding.png",
-    "Long-strip wedding invitation finished with crisp print detailing",
+    "Janette & Kevin — Digital Strip Wedding Invitation",
   ],
   [
     "summarecon",
     "motion",
     16 / 9,
     "images/motion/motion1.gif",
-    "Logo reveal & stage screen opener for FindStory productions",
+    "Summarecon Learning — Login Page & Mascot Motion Reveal",
   ],
   [
     "pointerang",
     "book",
     3.2 / 2.2,
     "images/book/book3.jpg",
-    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+    "PT Garuda Metalindo Tbk — 2025 Annual Report Cover",
   ],
   [
     "summarecon",
     "ui",
     16 / 10,
     "images/uiux/brochure3d.gif",
-    "Interactive 3D brochure mockup website",
+    "Summarecon Learning — Interactive 3D Folding Web Brochure",
     ["fig", "bl"],
   ],
   [
@@ -574,14 +676,14 @@ const GALLERY = [
     "book",
     16 / 10,
     "images/book/layout1.png",
-    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+    "PT Garuda Metalindo Tbk — Annual Report Editorial Spread",
   ],
   [
     "summarecon",
     "poster",
     4 / 5,
     "images/poster/poster5.gif",
-    "Corporate calendar & exhibition print visual for Summarecon",
+    "Summarecon Learning — Corporate Training Calendar July 2026",
     ["ae", "ai"],
   ],
   [
@@ -589,49 +691,49 @@ const GALLERY = [
     "story",
     9 / 16,
     "images/socialmedia/sosmed2.jpg",
-    "Seasonal campaign post series built for quick mobile scanning",
+    "IMedia Merchandise 2024 — Coming Soon Silhouette Teaser",
   ],
   [
     "summarecon",
     "motion",
     16 / 9,
     "images/motion/motion4.gif",
-    "High-energy motion edited for social reels & teasers",
+    "Summarecon Learning — Interactive Platform Demo Overview",
   ],
   [
     "pointerang",
     "book",
     3.2 / 2.2,
     "images/book/book4.png",
-    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+    "PT BNI Life Insurance — 2025 Annual Report Cover",
   ],
   [
     "personal",
     "ui",
     16 / 10,
     "images/uiux/framerent2.png",
-    "FrameRent camera equipment catalog",
+    "FrameRent — Equipment Catalog & Date Availability UI",
   ],
   [
     "pointerang",
     "book",
     3.2 / 2.2,
     "images/book/book2.jpg",
-    "Book cover system & spine typography checked for colour accuracy",
+    "PT Wijaya Karya Industri & Konstruksi — Annual Report 2025 Cover",
   ],
   [
     "findstory",
     "motion",
     16 / 9,
     "images/motion/motion3.gif",
-    "Multimedia background loop produced for event stage & screen",
+    "Spekta 11 Farewell Night — Art Deco Ballroom Motion Backdrop",
   ],
   [
     "summarecon",
     "poster",
     4 / 5,
     "images/poster/poster4.gif",
-    "Animated promotional poster bridging print and social formats",
+    "Summarecon Learning — Yuk! Level-Up Career Promo Poster",
     ["ae", "ps"],
   ],
   [
@@ -639,49 +741,70 @@ const GALLERY = [
     "strip",
     3 / 4,
     "images/invitation/invitation1.png",
-    "Custom strip invitation layout prepared for specialty paper stock",
+    "Clyra Agency Grand Opening — Neon 3D Event Invitation",
   ],
   [
     "personal",
     "story",
     9 / 16,
     "images/socialmedia/sosmed4.jpg",
-    "Daily brand tips & quote template keeping feeds cohesive",
+    "Snack by Muter × IMedia — Snack & Merch Restock Promo",
   ],
   [
     "personal",
     "ui",
     16 / 10,
     "images/uiux/konseling2.png",
-    "Session dashboard & profile flow for counseling web app",
+    "Konseling Kampus — Counselor & Session Analytics Dashboard",
   ],
   [
     "pointerang",
     "book",
     16 / 10,
     "images/book/layout3.png",
-    "Clean spread grid and print imposition ready for finishing",
+    "PT Adhi Commuter Properti Tbk — Vision & AKHLAK Values Spread",
   ],
   [
     "pointerang",
     "story",
     9 / 16,
     "images/socialmedia/sosmed5.jpg",
-    "Flash sale announcement card with high-contrast focal point",
+    "PT Poin Terang Indonesia — Merry Christmas 2025 Greeting",
   ],
   [
     "pointerang",
     "book",
     3.2 / 2.2,
     "images/book/book3.jpg",
-    "Print-ready jacket cover combining tactile layout and bold title",
+    "PT Garuda Metalindo Tbk — Transforming Capacity Wraparound Cover",
+  ],
+  [
+    "personal",
+    "logo",
+    1,
+    "images/logo/logo1.png",
+    "Celestiary — Crescent Moon & Star Luxury Brand Identity",
+  ],
+  [
+    "personal",
+    "logo",
+    1,
+    "images/logo/logo2.png",
+    "Toko Terang — Concentric Blue Emblem & Serif Wordmark",
+  ],
+  [
+    "personal",
+    "logo",
+    1,
+    "images/logo/logo3.png",
+    "Memopora — Geometric MP Monogram & Rose-Gold Identity",
   ],
   [
     "personal",
     "strip",
     3 / 4,
     "images/invitation/invitation2.png",
-    "Minimalist vertical invitation suite with neat typographic details",
+    "Stikograph Grand Opening — Retro Ticket Event Invitation",
   ],
 ].map(([co, cat, r, img, title, sw]) => {
   const cleanCo = co.replace(/,+$/, "");
@@ -765,7 +888,7 @@ function renderGallery() {
     moreWrap.hidden = false;
     $("#gal-more").innerHTML = galExpanded
       ? `Show fewer works <i></i>`
-      : `Show all ${galFiltered.length} works <i></i>`;
+      : `Show all works <i></i>`;
   } else {
     moreWrap.hidden = true;
   }
