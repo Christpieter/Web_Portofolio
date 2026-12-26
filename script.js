@@ -130,31 +130,29 @@ const CATS = [
       ["30+", "Brand"],
     ],
     w: 180,
-    tx: ["Aksa", "Nusa", "Loka", "Bima", "Tara"],
+    tx: ["Aksa", "Nusa", "Loka"],
     img: [
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
+      "images/logo/logo1.png",
+      "images/logo/logo2.png",
+      "images/logo/logo3.png",
     ],
   },
-  {
-    n: "Merch Design",
-    d: "T-shirts, totebags, stickers, and mugs people wear with pride.",
-    r: 1,
-    k: "merch",
-    s: [["10+", "Products"]],
-    w: 180,
-    tx: ["T-Shirt", "Totebag", "Mug", "Sticker", "Hoodie"],
-    img: [
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-      "images/placeholder.svg",
-    ],
-  },
+  // {
+  //   n: "Merch Design",
+  //   d: "T-shirts, totebags, stickers, and mugs people wear with pride.",
+  //   r: 1,
+  //   k: "merch",
+  //   s: [["10+", "Products"]],
+  //   w: 180,
+  //   tx: ["T-Shirt", "Totebag", "Mug", "Sticker", "Hoodie"],
+  //   img: [
+  //     "images/placeholder.svg",
+  //     "images/placeholder.svg",
+  //     "images/placeholder.svg",
+  //     "images/placeholder.svg",
+  //     "images/placeholder.svg",
+  //   ],
+  // },
 ];
 const PAL = [
   ["#ff4a00", "#ffb199"],
@@ -252,12 +250,13 @@ function render() {
   $("#ps").innerHTML = C.s
     .map((s) => `<div><b>${s[0]}</b>${s[1]}</div>`)
     .join("");
+  const mid = (C.tx.length - 1) / 2;
   $("#fan").innerHTML = C.tx
     .map((_, i) => {
       const w = C.w,
         h = w / C.r,
-        a = (i - 2) * 6,
-        y = Math.abs(i - 2) * 10;
+        a = (i - mid) * 6,
+        y = Math.abs(i - mid) * 10;
       return `<div class="card" data-i="${i}" style="--i:${i};width:${w}px;height:${h}px;transform:rotate(${a}deg) translateY(${y}px)">${art(cur, i, h)}</div>`;
     })
     .join("");
@@ -272,16 +271,16 @@ $("#tabs").innerHTML = CATS.map(
 ).join("");
 $$(".tabs button").forEach(
   (b, i) =>
-    (b.onclick = () => {
-      cur = i;
-      render();
-      const t = $("#tabs");
-      if (t.scrollWidth > t.clientWidth)
-        t.scrollTo({
-          left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2,
-          behavior: "smooth",
-        });
-    }),
+  (b.onclick = () => {
+    cur = i;
+    render();
+    const t = $("#tabs");
+    if (t.scrollWidth > t.clientWidth)
+      t.scrollTo({
+        left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+  }),
 );
 $("#fan").onclick = (e) => {
   const c = e.target.closest(".card");
@@ -289,17 +288,80 @@ $("#fan").onclick = (e) => {
 };
 $("#pp").onclick = () => open(0, true);
 
+const SW = {
+  ps: { name: "Photoshop", icon: "images/photoshop.png" },
+  ai: { name: "Illustrator", icon: "images/illustrator.png" },
+  ae: { name: "After Effects", icon: "images/aftereffect.png" },
+  pr: { name: "Premiere Pro", icon: "images/premiere.png" },
+  id: { name: "InDesign", icon: "images/indesign.png" },
+  fig: { name: "Figma", icon: "images/figma.png" },
+  bl: { name: "Blender", icon: "images/blender.png", light: true },
+  cc: { name: "CapCut", icon: "images/capcut.png", light: true },
+};
+const CAT_SW = {
+  poster: ["ps", "ai"],
+  story: ["ps", "ai"],
+  motion: ["ae", "ai"],
+  ui: ["fig"],
+  book: ["id", "ps"],
+  strip: ["ai", "ps"],
+  logo: ["ai"],
+  merch: ["ai", "ps"],
+};
+function swChipsHtml(keys) {
+  return (keys || [])
+    .map((k, idx) => {
+      const s = SW[k];
+      if (!s) return "";
+      return `<span class="sw-chip" style="--si:${idx}" title="${s.name}"><img src="${s.icon}" alt="${s.name}"${s.light ? ' class="sw-light"' : ""}><span>${s.name}</span></span>`;
+    })
+    .join("");
+}
+
 /* ---------- modal / slideshow ---------- */
+let modalItems = null; // null = current CATS[cur] cards; array = gallery items
+function activeModalCount() {
+  return modalItems ? modalItems.length : CATS[cur].tx.length;
+}
 function show() {
+  const swEl = $("#md-sw");
+  if (modalItems) {
+    const it = modalItems[mi],
+      h = Math.min(innerHeight * 0.68, 640),
+      w = Math.min(h * it.r, innerWidth - 40);
+    $("#big").style.cssText = `width:${w}px;height:${w / it.r}px`;
+    $("#big").innerHTML =
+      `<div class="art work-image"><img src="${it.img}" alt="${it.title}" loading="lazy"></div>`;
+    $("#cap").textContent =
+      `${it.coName} · ${it.catName} · ${mi + 1}/${modalItems.length}`;
+    $("#big").firstChild.classList.toggle("playing", !!tm);
+    if (swEl) {
+      const chips = swChipsHtml(it.sw);
+      swEl.innerHTML = chips
+        ? `<span class="md-sw-lbl">Made with</span>${chips}`
+        : "";
+      swEl.hidden = !chips;
+    }
+    return;
+  }
   const C = CATS[cur],
+    n = C.tx.length,
     h = Math.min(innerHeight * 0.68, 640),
     w = Math.min(h * C.r, innerWidth - 40);
   $("#big").style.cssText = `width:${w}px;height:${w / C.r}px`;
   $("#big").innerHTML = art(cur, mi, w / C.r);
-  $("#cap").textContent = `${C.n} · ${mi + 1}/5`;
+  $("#cap").textContent = `${C.n} · ${mi + 1}/${n}`;
   $("#big").firstChild.classList.toggle("playing", !!tm);
+  if (swEl) {
+    const chips = swChipsHtml(C.sw || CAT_SW[C.k]);
+    swEl.innerHTML = chips
+      ? `<span class="md-sw-lbl">Made with</span>${chips}`
+      : "";
+    swEl.hidden = !chips;
+  }
 }
-function open(i, play) {
+function open(i, play, customList = null) {
+  modalItems = customList;
   mi = i;
   $("#md").classList.add("on");
   document.body.classList.add("lock");
@@ -317,7 +379,7 @@ function go() {
     $("#pg").style.width = p + "%";
     if (p >= 100) {
       p = 0;
-      mi = (mi + 1) % 5;
+      mi = (mi + 1) % activeModalCount();
       show();
     }
   }, 60);
@@ -332,11 +394,13 @@ $("#pl").onclick = () => {
   tm ? (stop(), show()) : go();
 };
 $("#nx").onclick = () => {
-  mi = (mi + 1) % 5;
+  const n = activeModalCount();
+  mi = (mi + 1) % n;
   show();
 };
 $("#pv").onclick = () => {
-  mi = (mi + 4) % 5;
+  const n = activeModalCount();
+  mi = (mi + n - 1) % n;
   show();
 };
 $("#cl").onclick = () => {
@@ -361,6 +425,394 @@ addEventListener("keydown", (e) => {
     $("#pl").click();
   }
 });
+
+/* ---------- works gallery & fast navigation ---------- */
+const WORKPLACES = [
+  { id: "all", label: "All", full: "All workplaces" },
+  { id: "findstory", label: "FindStory", full: "FindStory EO" },
+  { id: "summarecon", label: "Summarecon", full: "PT Summarecon Agung" },
+  { id: "pointerang", label: "Poin Terang", full: "PT Poin Terang Indonesia" },
+  // { id: "primagraphia", label: "PrimaGraphia", full: "PT PrimaGraphia Printing" },
+  { id: "personal", label: "Personal", full: "Independent" },
+];
+const CO_NAME = Object.fromEntries(WORKPLACES.map((w) => [w.id, w.full]));
+
+// Gallery archive items: [workplace, categoryKey, aspectRatio, image, caption, optionalSoftwareKeys]
+// Software keys: "ps" | "ai" | "ae" | "pr" | "id" | "fig" | "bl" | "cc" (defaults to CAT_SW[cat])
+const GALLERY = [
+  [
+    "findstory",
+    "motion",
+    16 / 9,
+    "images/motion/motion5.gif",
+    "Animated event opener & screen bumper produced for FindStory",
+  ],
+  [
+    "personal",
+    "poster",
+    3 / 4,
+    "images/poster/poster1.jpg",
+    "Key visual poster crafted to read clearly from across the venue",
+  ],
+  [
+    "findstory",
+    "motion",
+    16 / 9,
+    "images/motion/motion8.gif",
+    "Animated event opener & screen bumper produced for FindStory",
+  ],
+  [
+    "personal",
+    "ui",
+    16 / 10,
+    "images/uiux/framerent1.png",
+    "FrameRent camera gear rental platform — landing & search flow",
+  ],
+  [
+    "summarecon",
+    "motion",
+    16 / 9,
+    "images/motion/motion2.gif",
+    "Summarecon Learning internal portal tutorial & onboarding motion",
+  ],
+  [
+    "pointerang",
+    "story",
+    9 / 16,
+    "images/socialmedia/sosmed1.jpg",
+    "Modular social feed grid keeping brand promos recognizable",
+  ],
+  [
+    "pointerang",
+    "book",
+    3.2 / 2.2,
+    "images/book/book1.jpg",
+    "Editorial cover & print-ready spread prepared for offset production",
+  ],
+  [
+    "summarecon",
+    "poster",
+    4 / 5,
+    "images/poster/poster3.gif",
+    "Summarecon Learning mobile portal launch motion poster",
+    ["ae", "ai", "ps"],
+  ],
+  [
+    "findstory",
+    "story",
+    9 / 16,
+    "images/motion/motion7.gif",
+    "Coming soon teaser story for FindStory event series",
+    ["ae", "ps"],
+  ],
+  [
+    "personal",
+    "ui",
+    16 / 10,
+    "images/uiux/konseling1.png",
+    "Online counseling interface designed for calm, guided booking",
+  ],
+  [
+    "personal",
+    "poster",
+    3 / 4,
+    "images/poster/poster2.png",
+    "Animated campaign key visual adapted across digital signages",
+  ],
+  [
+    "findstory",
+    "motion",
+    16 / 9,
+    "images/motion/motion9.gif",
+    "Backgound loop for FindStory event stage & screen",
+  ],
+  [
+    "personal",
+    "story",
+    9 / 16,
+    "images/socialmedia/sosmed3.png",
+    "Product highlight carousel balancing bold type and clean spacing",
+  ],
+  [
+    "findstory",
+    "motion",
+    16 / 9,
+    "images/motion/motion6.gif",
+    "Animated event opener & screen bumper produced for FindStory",
+  ],
+  [
+    "personal",
+    "strip",
+    3 / 4,
+    "images/invitation/wedding.png",
+    "Long-strip wedding invitation finished with crisp print detailing",
+  ],
+  [
+    "summarecon",
+    "motion",
+    16 / 9,
+    "images/motion/motion1.gif",
+    "Logo reveal & stage screen opener for FindStory productions",
+  ],
+  [
+    "pointerang",
+    "book",
+    3.2 / 2.2,
+    "images/book/book3.jpg",
+    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+  ],
+  [
+    "summarecon",
+    "ui",
+    16 / 10,
+    "images/uiux/brochure3d.gif",
+    "Interactive 3D brochure mockup website",
+    ["fig", "bl"],
+  ],
+  [
+    "pointerang",
+    "book",
+    16 / 10,
+    "images/book/layout1.png",
+    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+  ],
+  [
+    "summarecon",
+    "poster",
+    4 / 5,
+    "images/poster/poster5.gif",
+    "Corporate calendar & exhibition print visual for Summarecon",
+    ["ae", "ai"],
+  ],
+  [
+    "personal",
+    "story",
+    9 / 16,
+    "images/socialmedia/sosmed2.jpg",
+    "Seasonal campaign post series built for quick mobile scanning",
+  ],
+  [
+    "summarecon",
+    "motion",
+    16 / 9,
+    "images/motion/motion4.gif",
+    "High-energy motion edited for social reels & teasers",
+  ],
+  [
+    "pointerang",
+    "book",
+    3.2 / 2.2,
+    "images/book/book4.png",
+    "Multi-page editorial layout balancing hierarchy and reading rhythm",
+  ],
+  [
+    "personal",
+    "ui",
+    16 / 10,
+    "images/uiux/framerent2.png",
+    "FrameRent camera equipment catalog",
+  ],
+  [
+    "pointerang",
+    "book",
+    3.2 / 2.2,
+    "images/book/book2.jpg",
+    "Book cover system & spine typography checked for colour accuracy",
+  ],
+  [
+    "findstory",
+    "motion",
+    16 / 9,
+    "images/motion/motion3.gif",
+    "Multimedia background loop produced for event stage & screen",
+  ],
+  [
+    "summarecon",
+    "poster",
+    4 / 5,
+    "images/poster/poster4.gif",
+    "Animated promotional poster bridging print and social formats",
+    ["ae", "ps"],
+  ],
+  [
+    "personal",
+    "strip",
+    3 / 4,
+    "images/invitation/invitation1.png",
+    "Custom strip invitation layout prepared for specialty paper stock",
+  ],
+  [
+    "personal",
+    "story",
+    9 / 16,
+    "images/socialmedia/sosmed4.jpg",
+    "Daily brand tips & quote template keeping feeds cohesive",
+  ],
+  [
+    "personal",
+    "ui",
+    16 / 10,
+    "images/uiux/konseling2.png",
+    "Session dashboard & profile flow for counseling web app",
+  ],
+  [
+    "pointerang",
+    "book",
+    16 / 10,
+    "images/book/layout3.png",
+    "Clean spread grid and print imposition ready for finishing",
+  ],
+  [
+    "pointerang",
+    "story",
+    9 / 16,
+    "images/socialmedia/sosmed5.jpg",
+    "Flash sale announcement card with high-contrast focal point",
+  ],
+  [
+    "pointerang",
+    "book",
+    3.2 / 2.2,
+    "images/book/book3.jpg",
+    "Print-ready jacket cover combining tactile layout and bold title",
+  ],
+  [
+    "personal",
+    "strip",
+    3 / 4,
+    "images/invitation/invitation2.png",
+    "Minimalist vertical invitation suite with neat typographic details",
+  ],
+].map(([co, cat, r, img, title, sw]) => {
+  const cleanCo = co.replace(/,+$/, "");
+  const found = CATS.find((c) => c.k === cat);
+  const tools = sw || CAT_SW[cat] || ["ps"];
+  return {
+    co: cleanCo,
+    coName: CO_NAME[cleanCo] || cleanCo,
+    cat,
+    catName: found ? found.n : cat,
+    r,
+    img,
+    title,
+    sw: tools,
+    swNames: tools.map((k) => (SW[k] ? SW[k].name : k)).join(" "),
+  };
+});
+
+const GAL_INITIAL = 12;
+let galCo = "all",
+  galCat = "all",
+  galQ = "",
+  galExpanded = false,
+  galFiltered = [];
+
+$("#gal-co").innerHTML = WORKPLACES.map(
+  (w) =>
+    `<button type="button" role="tab" data-co="${w.id}" class="${w.id === "all" ? "on" : ""}">${w.label}</button>`,
+).join("");
+
+const usedCats = new Set(GALLERY.map((g) => g.cat));
+$("#gal-cat").innerHTML =
+  `<option value="all">All categories</option>` +
+  CATS.filter((c) => usedCats.has(c.k))
+    .map((c) => `<option value="${c.k}">${c.n}</option>`)
+    .join("");
+
+function renderGallery() {
+  const q = galQ.trim().toLowerCase();
+  galFiltered = GALLERY.filter(
+    (g) =>
+      (galCo === "all" || g.co === galCo) &&
+      (galCat === "all" || g.cat === galCat) &&
+      (!q ||
+        g.title.toLowerCase().includes(q) ||
+        g.coName.toLowerCase().includes(q) ||
+        g.catName.toLowerCase().includes(q) ||
+        g.swNames.toLowerCase().includes(q)),
+  );
+  const isFiltering = galCo !== "all" || galCat !== "all" || !!q;
+  const shown =
+    galExpanded || isFiltering
+      ? galFiltered
+      : galFiltered.slice(0, GAL_INITIAL);
+
+  $("#gal-n").textContent = galFiltered.length;
+  $$("#gal-co button").forEach((b) =>
+    b.classList.toggle("on", b.dataset.co === galCo),
+  );
+  $("#gal-cat").value = galCat;
+
+  $("#gal-grid").innerHTML = shown.length
+    ? shown
+      .map(
+        (g, i) =>
+          `<article class="gcard" data-gi="${i}" style="--i:${i % 12}">` +
+          `<div class="gcard-media" style="aspect-ratio:${g.r}">` +
+          `<img src="${g.img}" alt="${g.title}" loading="lazy">` +
+          `<span class="gcard-badge">${g.catName}</span>` +
+          `<div class="gcard-sw">${swChipsHtml(g.sw)}</div>` +
+          `</div>` +
+          `<p class="gcard-t">${g.title}</p>` +
+          `<div class="gcard-m">${g.coName} <b>·</b> ${g.catName}</div>` +
+          `</article>`,
+      )
+      .join("")
+    : `<div class="gal-empty">No works match that filter — click <b>All works</b> to reset.</div>`;
+
+  const moreWrap = $("#gal-more-w");
+  if (galFiltered.length > GAL_INITIAL && !isFiltering) {
+    moreWrap.hidden = false;
+    $("#gal-more").innerHTML = galExpanded
+      ? `Show fewer works <i></i>`
+      : `Show all ${galFiltered.length} works <i></i>`;
+  } else {
+    moreWrap.hidden = true;
+  }
+  if (layersReady) layoutLayers();
+}
+
+$("#gal-co").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-co]");
+  if (!b) return;
+  galCo = b.dataset.co;
+  renderGallery();
+});
+$("#gal-cat").addEventListener("change", (e) => {
+  galCat = e.target.value;
+  renderGallery();
+});
+$("#gal-q").addEventListener("input", (e) => {
+  galQ = e.target.value;
+  renderGallery();
+});
+$("#gal-reset").addEventListener("click", () => {
+  galCo = "all";
+  galCat = "all";
+  galQ = "";
+  $("#gal-q").value = "";
+  renderGallery();
+});
+$("#gal-more").addEventListener("click", () => {
+  galExpanded = !galExpanded;
+  renderGallery();
+});
+$("#gal-grid").addEventListener("click", (e) => {
+  const c = e.target.closest(".gcard");
+  if (c) open(+c.dataset.gi, false, galFiltered);
+});
+
+// Experience "See my works" buttons jump straight to the gallery filtered by that company
+$$(".acc-link[data-co]").forEach((a) =>
+  a.addEventListener("click", () => {
+    galCo = a.dataset.co;
+    galCat = "all";
+    galQ = "";
+    $("#gal-q").value = "";
+    renderGallery();
+  }),
+);
+renderGallery();
 
 /* ---------- clock (real-time Asia/Jakarta) ---------- */
 const clkDateFmt = new Intl.DateTimeFormat("en-US", {
@@ -411,7 +863,7 @@ $("#theme").onclick = () => {
   root.setAttribute("data-theme", t);
   try {
     localStorage.setItem("theme", t);
-  } catch (e) {}
+  } catch (e) { }
 };
 
 /* ---------- mobile menu ---------- */
@@ -436,6 +888,7 @@ addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 /* ---------- layering effect: Education -> Contact ---------- */
+var layersReady = false;
 const layers = [...$$(".layer")]; // #pendidikan and #kontak
 let stickTop = [];
 
@@ -516,6 +969,7 @@ addEventListener(
 addEventListener("resize", layoutLayers);
 new ResizeObserver(layoutLayers).observe(document.body);
 addEventListener("load", layoutLayers);
+layersReady = true;
 layoutLayers();
 
 // links to a layered section: scroll to its natural position (sticky confuses native jumps)
@@ -557,7 +1011,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion) {
     x = e.clientX;
     y = e.clientY;
     cz.style.opacity = 1;
-    const onCard = !!e.target.closest(".card");
+    const onCard = !!e.target.closest(".card, .gcard");
     cz.classList.toggle("view", onCard);
     cz.classList.toggle("hov", !onCard && !!e.target.closest("a, button"));
   });

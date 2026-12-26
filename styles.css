@@ -983,6 +983,20 @@ section.grey {
     border-radius: 36px
 }
 
+/* Selected works: full-bleed background band without boxed panel */
+#karya {
+    margin: 0;
+    border-radius: 36px;
+    padding: 120px 0 0;
+    background: var(--bg2)
+}
+
+#karya>.head,
+#karya>.tabs {
+    padding-left: 24px;
+    padding-right: 24px
+}
+
 /* ---------- layering: Education -> Contact only ---------- */
 .layer {
     position: sticky;
@@ -1224,14 +1238,15 @@ footer.layer {
 .panel {
     display: grid;
     grid-template-columns: minmax(260px, 1fr) 2.3fr;
-    gap: 24px;
-    max-width: 1300px;
-    margin: auto;
-    min-height: 580px;
-    padding: 24px;
-    border-radius: 28px;
-    background: var(--bg);
-    border: 1px solid var(--ln)
+    gap: 32px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-height: 560px;
+    padding: 36px clamp(20px, 4vw, 64px) 64px;
+    border-radius: 0;
+    background: transparent;
+    border: 0
 }
 
 .info {
@@ -1297,9 +1312,9 @@ footer.layer {
     align-items: center;
     justify-content: center;
     padding: 40px 10px;
-    overflow: hidden;
-    border-radius: 20px;
-    background-color: var(--card);
+    overflow: visible;
+    border-radius: 0;
+    background-color: transparent;
     background-image: radial-gradient(var(--ln) 1px, transparent 1px);
     background-size: 22px 22px
 }
@@ -1400,6 +1415,409 @@ footer.layer {
     transform: scale(1.06)
 }
 
+/* ---------- works gallery & fast navigation ---------- */
+.gal {
+    --gbg: transparent;
+    --gbg2: var(--card);
+    --gfg: var(--fg);
+    --gmut: var(--mut);
+    --gln: var(--ln);
+    --ggold: #a86b00;
+    --ggold-bd: #c8870859;
+    --ggold-bg: #c8870817;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 64px clamp(20px, 4vw, 64px) 96px;
+    border-radius: 0 0 36px 36px;
+    background: var(--gbg);
+    color: var(--gfg);
+    border: 0;
+    border-top: 1px solid var(--gln);
+    transition: background-color .4s, color .4s, border-color .4s
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) .gal {
+        --gbg2: var(--card);
+        --ggold: #f4b740;
+        --ggold-bd: #f4b74059;
+        --ggold-bg: #f4b74014
+    }
+}
+
+:root[data-theme=dark] .gal {
+    --gbg2: var(--card);
+    --ggold: #f4b740;
+    --ggold-bd: #f4b74059;
+    --ggold-bg: #f4b74014
+}
+
+.gal-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px
+}
+
+.gal-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--gbg2);
+    border: 1px solid var(--gln);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none
+}
+
+.gal-seg::-webkit-scrollbar {
+    display: none
+}
+
+.gal-seg button {
+    flex: none;
+    padding: 9px 17px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gmut);
+    font: 500 14px "Inter Tight", sans-serif;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .25s var(--ease), color .25s, transform .2s
+}
+
+.gal-seg button:hover {
+    color: var(--gfg)
+}
+
+.gal-seg button.on {
+    background: var(--ac);
+    color: #fff;
+    font-weight: 600
+}
+
+.gal-count {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--gbg2);
+    border: 1px solid var(--ggold-bd);
+    color: var(--ggold);
+    font: 500 14px "Inter Tight", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .25s, border-color .25s, transform .25s var(--ease)
+}
+
+.gal-count:hover {
+    border-color: var(--ggold);
+    background: var(--ggold-bg);
+    transform: translateY(-1px)
+}
+
+.gal-count span {
+    font: 500 12px "JetBrains Mono", monospace;
+    opacity: .85
+}
+
+.gal-search {
+    flex: 1 1 220px;
+    min-width: 190px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--gbg2);
+    border: 1px solid var(--gln);
+    color: var(--gmut);
+    transition: border-color .25s, background .25s
+}
+
+.gal-search:focus-within {
+    border-color: color-mix(in srgb, var(--gfg) 38%, transparent);
+    color: var(--gfg)
+}
+
+.gal-search svg {
+    width: 16px;
+    height: 16px;
+    flex: none
+}
+
+.gal-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--gfg);
+    font: 400 14px "Inter Tight", sans-serif;
+    letter-spacing: -.01em
+}
+
+.gal-search input::placeholder {
+    color: var(--gmut)
+}
+
+.gal-sel {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center
+}
+
+.gal-sel select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 46px;
+    padding: 0 42px 0 18px;
+    border-radius: 999px;
+    background: var(--gbg2);
+    border: 1px solid var(--gln);
+    color: var(--gfg);
+    font: 500 14px "Inter Tight", sans-serif;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    outline: 0;
+    transition: border-color .25s, background .25s
+}
+
+.gal-sel select:hover,
+.gal-sel select:focus {
+    border-color: color-mix(in srgb, var(--gfg) 38%, transparent)
+}
+
+.gal-sel select option {
+    background: var(--card);
+    color: var(--fg)
+}
+
+.gal-sel svg {
+    position: absolute;
+    right: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--gmut);
+    pointer-events: none
+}
+
+/* staggered masonry feed */
+.gal-grid {
+    columns: 4 240px;
+    column-gap: 20px
+}
+
+.gcard {
+    break-inside: avoid;
+    margin: 0 0 24px;
+    cursor: pointer;
+    display: block;
+    animation: gIn .55s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 35ms)
+}
+
+@keyframes gIn {
+    from {
+        opacity: 0;
+        translate: 0 20px
+    }
+}
+
+.gcard-media {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--gbg2);
+    box-shadow: inset 0 0 0 1px var(--gln), 0 12px 28px -18px #00000038
+}
+
+.gcard-media>img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .65s var(--ease)
+}
+
+.gcard:hover .gcard-media>img {
+    transform: scale(1.05)
+}
+
+.gcard-sw {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 2
+}
+
+.gcard-media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 55%;
+    background: linear-gradient(180deg, transparent, #00000088);
+    opacity: 0;
+    transition: opacity .35s var(--ease);
+    pointer-events: none
+}
+
+.gcard:hover .gcard-media::after,
+.gcard:focus-within .gcard-media::after {
+    opacity: 1
+}
+
+.sw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 99px;
+    background: #0e0d0cd9;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #ffffff26;
+    color: #fff;
+    font: 500 11px "Inter Tight", sans-serif;
+    letter-spacing: -.01em;
+    line-height: 1;
+    box-shadow: 0 6px 18px -6px #0009
+}
+
+.sw-chip img {
+    width: 17px !important;
+    height: 17px !important;
+    object-fit: contain !important;
+    border-radius: 4px;
+    flex: none;
+    display: block;
+    transform: none !important
+}
+
+.sw-chip img.sw-light {
+    background: #fff;
+    padding: 1.5px
+}
+
+.gcard-sw .sw-chip {
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity .32s var(--ease), translate .38s var(--ease);
+    transition-delay: calc(var(--si, 0) * 45ms)
+}
+
+.gcard:hover .gcard-sw .sw-chip,
+.gcard:focus-within .gcard-sw .sw-chip {
+    opacity: 1;
+    translate: none
+}
+
+@media (hover: none) {
+    .gcard-sw .sw-chip {
+        opacity: 1;
+        translate: none
+    }
+
+    .gcard-media::after {
+        opacity: .75
+    }
+}
+
+.gcard-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: #000000a6;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font: 500 10px "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity .3s, translate .3s var(--ease)
+}
+
+.gcard:hover .gcard-badge {
+    opacity: 1;
+    translate: none
+}
+
+.gcard-t {
+    margin: 11px 2px 5px;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.38;
+    letter-spacing: -.015em;
+    color: color-mix(in srgb, var(--gfg) 88%, var(--gmut));
+    transition: color .25s
+}
+
+.gcard:hover .gcard-t {
+    color: var(--gfg)
+}
+
+.gcard-m {
+    margin: 0 2px;
+    font: 500 10.5px "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--gmut)
+}
+
+.gcard-m b {
+    color: var(--ac);
+    font-weight: 500
+}
+
+.gal-empty {
+    column-span: all;
+    text-align: center;
+    padding: 56px 20px;
+    color: var(--gmut);
+    font-size: 15px
+}
+
+.gal-more-w {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px
+}
+
+.gal-more-w[hidden] {
+    display: none
+}
+
+.gal .gal-more {
+    background: var(--gbg2);
+    color: var(--gfg);
+    border-color: var(--gln)
+}
+
+.gal .gal-more:hover {
+    background: var(--gfg);
+    color: var(--gbg)
+}
+
 /* ---------- modal ---------- */
 .md {
     position: fixed;
@@ -1494,6 +1912,39 @@ footer.layer {
     text-transform: uppercase;
     letter-spacing: .06em;
     color: #ffffffaa
+}
+
+.md-sw {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: -4px
+}
+
+.md-sw[hidden] {
+    display: none
+}
+
+.md-sw-lbl {
+    font: 500 10.5px "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #ffffff80;
+    margin-right: 2px
+}
+
+.md-sw .sw-chip {
+    padding: 5px 12px 5px 6px;
+    font-size: 12px;
+    background: #ffffff14;
+    border-color: #ffffff29
+}
+
+.md-sw .sw-chip img {
+    width: 19px !important;
+    height: 19px !important
 }
 
 .prog {
@@ -2148,6 +2599,23 @@ footer .pill {
         border-radius: 26px
     }
 
+    #karya {
+        margin: 0;
+        border-radius: 26px;
+        padding: 80px 0 0
+    }
+
+    #karya>.head {
+        padding-left: 18px;
+        padding-right: 18px
+    }
+
+    #karya>.tabs {
+        margin: 0;
+        padding-left: 18px;
+        padding-right: 18px
+    }
+
     .hero {
         padding-top: 160px
     }
@@ -2167,8 +2635,8 @@ footer .pill {
 
     .panel {
         grid-template-columns: 1fr;
-        padding: 14px;
-        border-radius: 22px
+        padding: 18px 18px 44px;
+        border-radius: 0
     }
 
     .stage {
@@ -2178,6 +2646,47 @@ footer .pill {
 
     .stage-hint {
         display: none
+    }
+
+    .gal {
+        padding: 40px 18px 64px;
+        border-radius: 0 0 26px 26px
+    }
+
+    .gal-bar {
+        gap: 8px
+    }
+
+    .gal-seg {
+        order: 1;
+        width: 100%
+    }
+
+    .gal-count {
+        order: 2
+    }
+
+    .gal-sel {
+        order: 3;
+        flex: 1
+    }
+
+    .gal-sel select {
+        width: 100%
+    }
+
+    .gal-search {
+        order: 4;
+        flex-basis: 100%
+    }
+
+    .gal-grid {
+        columns: 2 150px;
+        column-gap: 14px
+    }
+
+    .gcard {
+        margin-bottom: 18px
     }
 
     .row {
@@ -2227,6 +2736,10 @@ footer .pill {
 
     .stats b {
         font-size: 42px
+    }
+
+    .gal-grid {
+        columns: 1
     }
 }
 
